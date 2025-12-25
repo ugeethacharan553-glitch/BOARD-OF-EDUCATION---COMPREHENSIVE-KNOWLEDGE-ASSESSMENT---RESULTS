@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Board of Education – Examination Results</title>
+
+<style>
+body {
+    font-family: "Times New Roman", serif;
+    background: #f2f2f2;
+}
+
+/* PORTAL BOX */
+.box {
+    max-width: 480px;
+    margin: 30px auto;
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+h2 { color: #003366; }
+
+input {
+    width: 90%;
+    padding: 10px;
+    font-size: 16px;
+    margin-top: 10px;
+}
+
+button {
+    margin-top: 15px;
+    padding: 10px 22px;
+    font-size: 16px;
+    background: #003366;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+#result { margin-top: 20px; }
+
+.footer {
+    margin-top: 20px;
+    font-size: 12px;
+    color: gray;
+}
+
+/* ============================= */
+/* A4 MARKS MEMO (CRITICAL PART) */
+/* ============================= */
+
+.memo-a4 {
+    width: 210mm;
+    height: 297mm;
+    background: #ffffff;
+    padding: 20mm;
+    box-sizing: border-box;
+    border: 2px solid #000;
+    font-size: 14px;
+    overflow: hidden;
+}
+
+/* BOARD TITLE */
+.board-title {
+    text-align: center;
+    font-size: 28px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.memo-subtitle {
+    text-align: center;
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 5mm;
+}
+
+.memo-a4 hr {
+    border: 0.6px solid #000;
+    margin: 5mm 0;
+}
+
+/* MARKS */
+.marks {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+/* FOOTER SECTION */
+.memo-footer {
+    position: absolute;
+    bottom: 25mm;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+<h2>Board of Education</h2>
+<p>Examination Result Portal</p>
+
+<input type="text" id="hall" placeholder="Enter Hall Ticket Number">
+<input type="text" id="mobile" placeholder="Enter Registered Mobile Number">
+
+<button onclick="showResult()">View Result</button>
+
+<div id="result"></div>
+
+<button id="downloadBtn" onclick="downloadMemo()" style="display:none;">
+Download Marks Memo (PDF)
+</button>
+
+<div class="footer">
+© Board of Education | Official Result
+</div>
+</div>
+
+<!-- PDF Library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<!-- QR Library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+function generateSecretCode(hall) {
+    return "SEC-" + hall + "-" + Math.floor(100000 + Math.random() * 900000);
+}
+
+function showResult() {
+    var hall = document.getElementById("hall").value.trim().toUpperCase();
+    var mobile = document.getElementById("mobile").value.trim();
+    var r = document.getElementById("result");
+
+    var data = {
+        "DI0002": {name:"KOTTE DINESH VENKATA SAI", mobile:"8897021162", theory:17, viva:6},
+        "CH0003": {name:"KOTTE CHARANYA", mobile:"8897021162", theory:11, viva:7},
+        "HA0004": {name:"PUTTANEEDI HARSHITHA", mobile:"8519875568", theory:11, viva:7},
+        "JA0005": {name:"VALISETTY JAYALAKSHMI", mobile:"7993769377", theory:10.5, viva:7},
+        "GN0006": {name:"THOTA GNANA SRI", mobile:"9398078216", theory:12.5, viva:7.5},
+        "SA0007": {name:"SK. SAI SRI", mobile:"8008464060", theory:8, viva:5}
+    };
+
+    if (!data[hall] || data[hall].mobile !== mobile) {
+        r.innerHTML = "<p style='color:red;'>Invalid Hall Ticket Number or Mobile Number</p>";
+        document.getElementById("downloadBtn").style.display = "none";
+        return;
+    }
+
+    var total = data[hall].theory + data[hall].viva;
+    var secret = generateSecretCode(hall);
+
+    r.innerHTML = `
+    <div id="memo" class="memo-a4">
+        <div class="board-title">BOARD OF EDUCATION</div>
+        <div class="memo-subtitle">OFFICIAL MARKS MEMO</div>
+        <hr>
+
+        <p><b>Hall Ticket Number :</b> ${hall}</p>
+        <p><b>Candidate Name :</b> ${data[hall].name}</p>
+        <p><b>Secret Code :</b> ${secret}</p>
+
+        <div id="qrcode" style="text-align:center;margin:8mm 0;"></div>
+
+        <hr>
+        <p class="marks">Theory Marks : ${data[hall].theory}</p>
+        <p class="marks">Viva-Voce Marks : ${data[hall].viva}</p>
+        <p class="marks">Total Marks : ${total}</p>
+
+        <hr>
+
+        <div class="memo-footer">
+            <p><b>Secretary</b><br>
+            Board
